@@ -3,6 +3,17 @@
 Semver: **patch** corrige sem mexer nas apps; **minor** acrescenta, compatível; **major** obriga a mexer nas apps
 (cada secção major diz o quê). A mais recente no topo.
 
+## [1.3.0] - 2026-12-16
+
+- **Faixa do dev com a versão** (norma nova em `docs/NORMAS.md`): no contentor dev, o topo mostra
+  "DEV · 0.8.1 · atualizada há 4 min". Ajudante do browser `mostrarFaixaDev(el, { ramo })` em `/base/faixa.js`
+  (classe `ba-faixa-dev`, estilo por defeito em `base.css`), refeito a cada minuto; antes de entrar mostra só
+  "DEV · versão de testes"; fora do dev não mostra nada.
+- **`GET /api/conta/versao`** (com sessão): `{ app, ramo, numero, commit, data, atualizado, versao }`, lido uma vez
+  no arranque (`version` do `package.json` da app e último commit; sem git, `atualizado` é a hora do arranque).
+  No servidor também em `app.versao`; `versaoDaApp(raiz)` exportado.
+- Modelo de app nova: `<div id="faixa">` e a chamada ao ajudante.
+
 ## [1.2.1] - 2026-11-26
 
 - Os códigos de recuperação antigos do Elmer (minúsculas, guardados como hash das minúsculas) continuam a servir

@@ -59,6 +59,8 @@
 button.ba-linha { cursor: pointer; width: 100%; }
 .ba-etiqueta { font-size: .75rem; padding: .1rem .45rem; border-radius: 99px; background: var(--ba-linha); white-space: nowrap; }
 .ba-dev { background: #c2410c; color: #fff; font-weight: 700; }
+/* faixa do dev (norma: vermelha, no topo, com a versão e há quanto tempo foi atualizada) */
+.ba-faixa-dev { background: #C0233B; color: #fff; text-align: center; font: 700 13px/1.4 var(--ba-letra); letter-spacing: .5px; padding: 4px 8px; }
 .ba-passos { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 1rem; }
 .ba-passos li { display: flex; flex-direction: column; gap: .4rem; }
 .ba-qr { width: 12rem; max-width: 100%; }

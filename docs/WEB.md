@@ -11,6 +11,7 @@ O servidor da base serve estes ficheiros em `/base/…` (a CSP aceita-os porque 
 | `/base/entrada.js` | `mostrarEntrada(el, { marca, aoEntrar })`, `ligarDoisPassos(el, { obrigatorio, marca, titulo, depois })` | Ecrã de entrada completo (email/código, palavra-passe, "Tenho um código", segundo passo, ligar a app de autenticação, códigos de recuperação) |
 | `/base/conta.js` | `mostrarConta(el)` | Página da conta: as minhas sessões, dois passos, mudar palavra-passe, sair |
 | `/base/admin.js` | `mostrarUtilizadores(el)`, `mostrarRegisto(el)`, `mostrarInterruptorDev(el)` | Superadmin: gerir contas, registo de segurança, interruptor da versão de testes |
+| `/base/faixa.js` | `mostrarFaixaDev(el, { ramo })` | Faixa vermelha do dev com a versão e "atualizada há…" (norma; nada fora do dev). Atualiza-se a cada minuto |
 | `/base/qr.js` | `qrSvg(texto)`, `qrMatriz(texto)` | QR code sem dependências (usado no ecrã dos dois passos) |
 | `/base/base.css` | — | **Opcional.** Aspeto neutro, mudável pelas variáveis `--ba-*` |
 
@@ -49,6 +50,7 @@ Exemplo (Grão a Grão): a galinha muda de reação com `reagir`, e `aoDesenhar`
 | `ba-ligacao`, `ba-ligacoes`, `ba-acoes` | botões com ar de ligação e grupos de botões |
 | `ba-erro`, `ba-ok` | mensagens de erro e de sucesso |
 | `ba-cartao`, `ba-formulario`, `ba-linha-form`, `ba-lista`, `ba-linha`, `ba-etiqueta`, `ba-papel-<papel>` | blocos, listas e etiquetas |
+| `ba-faixa-dev` | faixa vermelha do topo no dev (`/base/faixa.js`) |
 | `ba-interruptor`, `ba-desligado`, `ba-dev` | interruptor da versão de testes e a etiqueta DEV |
 | `ba-codigo-dado` | código para escolher a palavra-passe, mostrado ao superadmin |
 

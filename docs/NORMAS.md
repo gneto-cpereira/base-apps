@@ -41,6 +41,10 @@ Regras:
 - **Ficheiros da app** (fotos, faturas…) ficam em `<DADOS>/ficheiros/…`, nunca no repositório.
 - **Rotas da API** em `/api/<assunto>/...`; `/api/conta/...` é reservado à base.
 - **Textos para as pessoas em português de Portugal**, com "tu".
+- **Versão de testes:** no contentor dev, o topo de todas as páginas tem uma faixa vermelha com a versão da app e
+  há quanto tempo foi atualizada ("DEV · 0.8.1 · atualizada há 4 min"). Usa-se o ajudante da base
+  (`mostrarFaixaDev` de `/base/faixa.js`), que lê `GET /api/conta/versao`; a app não a reescreve.
+  A versão vem do `version` do `package.json` da app e a data do último commit.
 
 ## No servidor
 

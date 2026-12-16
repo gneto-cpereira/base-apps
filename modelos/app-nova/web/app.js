@@ -3,6 +3,7 @@ import { obter, pedir, esc, sessaoAtual } from '/base/api.js';
 import { mostrarEntrada, ligarDoisPassos } from '/base/entrada.js';
 import { mostrarConta } from '/base/conta.js';
 import { mostrarUtilizadores, mostrarRegisto, mostrarInterruptorDev } from '/base/admin.js';
+import { mostrarFaixaDev } from '/base/faixa.js';
 
 const vista = document.querySelector('#vista');
 const topo = document.querySelector('.topo');
@@ -14,6 +15,7 @@ addEventListener('ba:dois-passos', () => ligarDoisPassos(vista, { obrigatorio: t
 
 async function arrancar() {
   SESSAO = await sessaoAtual();
+  mostrarFaixaDev(document.querySelector('#faixa'), { ramo: SESSAO?.ramo }); // no dev: versão e há quanto tempo
   if (!SESSAO) { topo.hidden = true; return mostrarEntrada(vista, { marca: MARCA, aoEntrar: () => arrancar() }); }
   if (SESSAO.configurarTotp) return ligarDoisPassos(vista, { obrigatorio: true, marca: MARCA, titulo: '{{TITULO}}', depois: () => arrancar() });
   topo.hidden = false;

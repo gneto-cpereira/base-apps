@@ -10,6 +10,7 @@ export async function novaApp(op = {}) {
   const raiz = mkdtempSync(join(tmpdir(), 'base-apps-'));
   mkdirSync(join(raiz, 'servidor')); mkdirSync(join(raiz, 'web')); mkdirSync(join(raiz, 'web', 'privado'));
   writeFileSync(join(raiz, 'servidor', 'app.env'), 'NOME=teste\nTITULO="App de Teste"\nPORTA=0\n');
+  writeFileSync(join(raiz, 'package.json'), JSON.stringify({ name: 'teste', version: '0.8.1' }));
   writeFileSync(join(raiz, 'web', 'index.html'), '<!doctype html><title>t</title>');
   writeFileSync(join(raiz, 'web', 'privado', 'x.txt'), 'segredo');
   const app = criarApp({ raiz, porta: 0, host: '127.0.0.1', silencio: true, privado: [/^\/privado\//], ...op });

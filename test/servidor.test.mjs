@@ -175,3 +175,17 @@ test('entrada por código de email', async () => {
     assert.equal((await cliente(b).post('/api/conta/codigo', { email: 'joao@exemplo.pt', codigo: em })).estado, 401);
   } finally { await E.parar(); }
 });
+
+test('versão da app para a faixa do dev (só com sessão)', async () => {
+  const c = cliente(base);
+  assert.equal((await c.get('/api/conta/versao')).estado, 401);
+  A.contas.criar({ id: 'versao', nome: 'Versão' });
+  await c.post('/api/conta/definir-senha', { codigo: A.contas.novoCodigoSenha('versao'), senha: 'esta frase chega bem' });
+  const r = await c.get('/api/conta/versao');
+  assert.equal(r.estado, 200);
+  assert.equal(r.dados.numero, '0.8.1');
+  assert.equal(r.dados.ramo, 'local');
+  assert.ok(!isNaN(Date.parse(r.dados.atualizado)));
+  assert.match(r.dados.versao, /^0\.8\.1/);
+  assert.equal((await c.get('/base/faixa.js')).estado, 200);
+});
