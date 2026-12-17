@@ -189,3 +189,50 @@ test('versão da app para a faixa do dev (só com sessão)', async () => {
   assert.match(r.dados.versao, /^0\.8\.1/);
   assert.equal((await c.get('/base/faixa.js')).estado, 200);
 });
+
+test('convites: única forma de criar conta, uso único, anular', async () => {
+  const sa = cliente(base);
+  await superadminComSenha(sa, 'chefa');
+  const { segredo } = (await sa.post('/api/conta/totp/iniciar')).dados;
+  await sa.post('/api/conta/totp/ativar', { codigo: codigoTotp(segredo) });
+  // ninguém sem ser o superadmin convida
+  assert.equal((await cliente(base).post('/api/conta/utilizadores', { acao: 'convidar', id: 'x' })).estado, 401);
+  let r = await sa.post('/api/conta/utilizadores', { acao: 'convidar', id: 'tiago', nome: 'Tiago Sá', papel: 'user' });
+  assert.equal(r.estado, 200);
+  const { codigo, expira } = r.dados.convite;
+  assert.match(codigo, /^[2-9A-Z]{5}-[2-9A-Z]{5}$/);
+  assert.ok(expira > Date.now() + 6 * 86400_000);
+  assert.ok(r.dados.convites.some((c) => c.id === 'tiago'));
+  assert.ok(!r.dados.contas.some((c) => c.id === 'tiago')); // a conta só nasce quando o convite é usado
+  assert.equal((await sa.post('/api/conta/utilizadores', { acao: 'convidar', id: 'chefa' })).estado, 400);
+  // código errado, palavra-passe fraca (não gasta), depois certo
+  const p = cliente(base);
+  assert.equal((await p.post('/api/conta/convite', { codigo: 'AAAAA-AAAAA', senha: 'uma frase comprida qualquer' })).estado, 401);
+  assert.equal((await p.post('/api/conta/convite', { codigo, senha: 'curta' })).estado, 400);
+  r = await p.post('/api/conta/convite', { codigo: codigo.toLowerCase().replace('-', ''), senha: 'uma frase comprida qualquer' });
+  assert.equal(r.estado, 200);
+  assert.equal(r.dados.id, 'tiago');
+  assert.equal(r.dados.nome, 'Tiago Sá');
+  assert.equal((await p.get('/api/ola')).dados.ola, 'tiago');
+  assert.equal((await cliente(base).post('/api/conta/convite', { codigo, senha: 'uma frase comprida qualquer' })).estado, 401); // uso único
+  // "Tenho um código" (definir-senha) também aceita convites; anular deixa de valer
+  r = await sa.post('/api/conta/utilizadores', { acao: 'convidar', id: 'ines', dias: 2 });
+  const c2 = r.dados.convite.codigo;
+  await sa.post('/api/conta/utilizadores', { acao: 'anularConvite', id: 'ines' });
+  assert.equal((await cliente(base).post('/api/conta/definir-senha', { codigo: c2, senha: 'uma frase comprida qualquer' })).estado, 401);
+  r = await sa.post('/api/conta/utilizadores', { acao: 'convidar', id: 'ines' });
+  assert.equal((await cliente(base).post('/api/conta/definir-senha', { codigo: r.dados.convite.codigo, senha: 'uma frase comprida qualquer' })).estado, 200);
+  const tipos = (await sa.get('/api/conta/registo')).dados.map((e) => e.tipo);
+  for (const t of ['convite-criado', 'convite-usado', 'convite-anulado', 'convite-errado']) assert.ok(tipos.includes(t), t);
+});
+
+test('nenhuma rota pública cria contas', async () => {
+  const antes = A.contas.listar().length;
+  const c = cliente(base);
+  const publicas = ['conta/entrada', 'conta/pedir-codigo', 'conta/codigo', 'conta/entrar', 'conta/totp', 'conta/definir-senha', 'conta/convite', 'conta/sair'];
+  for (const rota of publicas) await c.post('/api/' + rota, { id: 'intruso', nome: 'Intruso', email: 'i@exemplo.pt', senha: 'uma frase comprida qualquer', codigo: '123456' });
+  for (const rota of ['conta/utilizadores', 'conta/registar', 'conta/criar']) assert.notEqual((await c.post('/api/' + rota, { acao: 'criar', id: 'intruso' })).estado, 200);
+  assert.equal(A.contas.listar().length, antes);
+  assert.equal(A.contas.obter('intruso'), null);
+  A.bd.exec('DELETE FROM tentativas');
+});

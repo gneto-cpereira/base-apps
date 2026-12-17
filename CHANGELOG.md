@@ -3,6 +3,22 @@
 Semver: **patch** corrige sem mexer nas apps; **minor** acrescenta, compatível; **major** obriga a mexer nas apps
 (cada secção major diz o quê). A mais recente no topo.
 
+## [1.4.0] - 2026-12-17
+
+- **Contas novas só por convite.** O superadmin convida em Contas → "Convidar pessoa" (identificador, nome, email,
+  papel, validade de 1 a 30 dias, 7 por defeito) e recebe um código de 10 letras e uma ligação
+  `/#convite=<código>`, com "Partilhar" (telemóvel), "Copiar" e, com o Gmail configurado, envio por email.
+  A conta só nasce quando a pessoa usa o convite. Lista de convites por usar, com "Anular".
+- **Entrada:** a ligação abre o convite já preenchido (o código vai no fragmento `#`: não chega ao servidor nem aos
+  registos, e sai do endereço logo que é lido). Sem Gmail, a pessoa escolhe a palavra-passe ("Tenho um código"
+  também aceita convites); com Gmail, passo novo `convite` e o botão "Tenho um convite".
+- **API:** `POST /api/conta/convite` (pública, com bloqueios); `conta/utilizadores` com `acao: 'convidar'` e
+  `'anularConvite'`, e o GET devolve também `convites` e `emailConfigurado`. A ação antiga `criar` continua (só superadmin).
+- **Registo de segurança:** `convite-criado`, `convite-usado`, `convite-anulado`, `convite-enviado`, `convite-errado`.
+- **Linha de comandos:** `convite <id> [--nome] [--email] [--papel] [--dias]`, `convites`, `convite-anular <id>`.
+- **Teste** que confirma que nenhuma rota pública cria contas. Tabela nova `convites` (migração automática).
+- Normas: o Grão a Grão passa a público (Funnel, só o main) na tabela das apps.
+
 ## [1.3.0] - 2026-12-16
 
 - **Faixa do dev com a versão** (norma nova em `docs/NORMAS.md`): no contentor dev, o topo mostra

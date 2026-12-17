@@ -66,7 +66,8 @@ button.ba-linha { cursor: pointer; width: 100%; }
 .ba-qr { width: 12rem; max-width: 100%; }
 .ba-qr svg { display: block; width: 100%; height: auto; border-radius: 6px; }
 .ba-chave {display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-.ba-chave code, .ba-codigo-dado code { font-size: 1.05rem; letter-spacing: .08em; user-select: all; }
+.ba-chave code, .ba-codigo-dado code { font-size: 1.05rem; letter-spacing: .08em; user-select: all; word-break: break-all; }
+.ba-codigo-dado { display: flex; flex-direction: column; gap: .5rem; }
 .ba-recuperacao { background: var(--ba-cartao); padding: 1rem; border-radius: var(--ba-raio); font-size: 1.05rem; line-height: 1.6; user-select: all; margin: 0; }
 .ba-confirmar, .ba-interruptor { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .ba-desligado { opacity: .6; }

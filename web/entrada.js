@@ -5,7 +5,7 @@
 //     aoEntrar: (sessao) => arrancarApp(sessao),
 //   });
 // Opções para a app dar a sua personalidade (sem mudar o funcionamento):
-//   marca: texto HTML, ou função (passo) => HTML, com passo = 'email' | 'codigo' | 'senha' | 'definir-senha' |
+//   marca: texto HTML, ou função (passo) => HTML, com passo = 'email' | 'codigo' | 'senha' | 'definir-senha' | 'convite' |
 //          'totp' | 'dois-passos' | 'recuperacao'
 //   aoDesenhar(el, passo): chamada depois de cada ecrã ser desenhado (ex.: desenhar a mascote)
 //   reagir(estado): 'a-enviar' | 'erro' | 'entrou' (ex.: a mascote pensa, fica preocupada, festeja)
@@ -49,8 +49,9 @@ export async function mostrarEntrada(el, { marca = '', aoEntrar, aviso = '', aoD
       <label class="ba-campo">Email<input name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" required value="${esc(email)}"></label>
       ${erroHTML(t)}
       <button class="ba-botao ba-principal" type="submit">Enviar código</button>
-      <div class="ba-ligacoes"><button class="ba-ligacao" type="button" data-ja-tenho>Já tenho um código</button></div>`);
+      <div class="ba-ligacoes"><button class="ba-ligacao" type="button" data-ja-tenho>Já tenho um código</button><button class="ba-ligacao" type="button" data-convite>Tenho um convite</button></div>`);
     f.email.focus();
+    $('[data-convite]').addEventListener('click', () => passoConvite());
     $('[data-ja-tenho]').addEventListener('click', () => { email = f.email.value.trim(); if (!email) return mostrarErro('Escreve primeiro o teu email.'); passoCodigo(false); });
     f.addEventListener('submit', (e) => { e.preventDefault(); email = f.email.value.trim(); enviar(f, async () => { await pedir('conta/pedir-codigo', { email }); passoCodigo(true); }); });
   }
@@ -108,17 +109,17 @@ export async function mostrarEntrada(el, { marca = '', aoEntrar, aviso = '', aoD
     f.addEventListener('submit', (e) => { e.preventDefault(); enviar(f, async () => concluir(await pedir('conta/entrar', { nome: f.nome.value, senha: f.senha.value }))); });
   }
 
-  // Conta nova ou palavra-passe esquecida: o superadmin dá um código de 10 letras (vale 30 minutos)
-  function passoDefinirSenha() {
+  // Convite ou palavra-passe esquecida: o superadmin dá um código de 10 letras
+  function passoDefinirSenha(codigo = '') {
     const f = forma('definir-senha', `
-      <p class="ba-texto">Escreve o código que te deram e escolhe a tua palavra-passe: pelo menos 12 caracteres. Uma frase curta é fácil de lembrar.</p>
-      <label class="ba-campo">Código<input name="codigo" class="ba-codigo" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="14" required></label>
+      <p class="ba-texto">${codigo ? 'Foste convidado. Escolhe a tua palavra-passe' : 'Escreve o código que te deram (convite ou palavra-passe esquecida) e escolhe a tua palavra-passe'}: pelo menos 12 caracteres. Uma frase curta é fácil de lembrar.</p>
+      <label class="ba-campo">Código<input name="codigo" class="ba-codigo" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="14" required value="${esc(codigo)}"></label>
       <label class="ba-campo">Palavra-passe nova<input name="senha" type="password" autocomplete="new-password" minlength="12" required></label>
       <label class="ba-campo">Repete a palavra-passe<input name="senha2" type="password" autocomplete="new-password" required></label>
       ${erroHTML('')}
       <button class="ba-botao ba-principal" type="submit">Guardar e entrar</button>
       <div class="ba-ligacoes"><button class="ba-ligacao" type="button" data-voltar>Voltar</button></div>`);
-    f.codigo.focus();
+    (codigo ? f.senha : f.codigo).focus();
     $('[data-voltar]').addEventListener('click', () => passoSenha(''));
     f.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -127,7 +128,24 @@ export async function mostrarEntrada(el, { marca = '', aoEntrar, aviso = '', aoD
     });
   }
 
-  if (info.metodo === 'email') passoEmail(); else passoSenha();
+  // Com Gmail não há palavras-passe: o convite cria a conta e entra logo
+  function passoConvite(codigo = '') {
+    const f = forma('convite', `
+      <p class="ba-texto">Foste convidado para <b>${esc(titulo)}</b>. Confirma o código do convite para criares a tua conta. Depois entras sempre com o código que enviamos para o teu email.</p>
+      <label class="ba-campo">Código do convite<input name="codigo" class="ba-codigo" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="14" required value="${esc(codigo)}"></label>
+      ${erroHTML('')}
+      <button class="ba-botao ba-principal" type="submit">Criar a minha conta</button>
+      <div class="ba-ligacoes"><button class="ba-ligacao" type="button" data-voltar>Voltar</button></div>`);
+    f.codigo.focus();
+    $('[data-voltar]').addEventListener('click', () => passoEmail(''));
+    f.addEventListener('submit', (e) => { e.preventDefault(); enviar(f, async () => concluir(await pedir('conta/convite', { codigo: f.codigo.value }))); });
+  }
+
+  // Ligação de convite: /#convite=XXXXX-XXXXX (o código vai no fragmento: não chega ao servidor nem aos registos)
+  const convite = (location.hash.match(/[#&]convite=([A-Za-z0-9-]{10,14})/) || [])[1];
+  if (convite) history.replaceState(null, '', location.pathname + location.search);
+  if (convite) { if (info.metodo === 'email') passoConvite(convite); else passoDefinirSenha(convite); }
+  else if (info.metodo === 'email') passoEmail(); else passoSenha();
 }
 
 /**

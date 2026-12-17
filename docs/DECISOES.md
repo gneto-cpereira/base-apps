@@ -8,7 +8,7 @@ Quando o Elmer e o Grão a Grão adotarem a base, mudam para estas regras (ver "
 | Onde ficam as contas | ficheiros JSON | SQLite | **SQLite** (`node:sqlite`), `<DADOS>/app.db`, com as tabelas da app |
 | Identificação | nome curto (`a-z0-9._-`) | nome com acentos | **as duas coisas**: `id` curto para entrar + `nome` para mostrar |
 | Entrar | código por email; palavra-passe só sem email | só palavra-passe | **automático**: código por email se o Gmail estiver configurado, senão palavra-passe |
-| Criar contas | superadmin na app (e definia a palavra-passe) | convite na consola; a pessoa escolhia nome e palavra-passe | **superadmin cria** (app ou consola) com id, nome, email e papel; **a pessoa escolhe a palavra-passe** com um código de 10 letras (30 min) |
+| Criar contas | superadmin na app (e definia a palavra-passe) | convite na consola; a pessoa escolhia nome e palavra-passe | **só por convite do superadmin** (app ou consola: id, nome, email, papel; código de 10 letras + ligação, 7 dias); a conta nasce quando a pessoa o usa e escolhe a palavra-passe (v1.4.0) |
 | Palavra-passe esquecida | superadmin mudava-a | código `repor-senha` | **código de 10 letras** (o mesmo mecanismo) |
 | Papéis | user / admin / superadmin | pessoa / superadmin | **user / admin / superadmin** (pessoa = user) |
 | Sessão do superadmin sem dois passos | marcada na sessão | calculada da conta | **calculada da conta** (`papel = superadmin` e sem TOTP) |

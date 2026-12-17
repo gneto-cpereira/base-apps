@@ -9,6 +9,7 @@ O servidor da base serve estes ficheiros em `/base/…` (a CSP aceita-os porque 
 |---|---|---|
 | `/base/api.js` | `pedir(rota, corpo)`, `obter(rota)`, `sessaoAtual()`, `esc()`, `haQuanto()`, `dispositivo()` | Falar com a API. Lança `Error` com a mensagem do servidor. Emite `ba:sessao-terminou` (401) e `ba:dois-passos` (403) em `window` |
 | `/base/entrada.js` | `mostrarEntrada(el, { marca, aoEntrar })`, `ligarDoisPassos(el, { obrigatorio, marca, titulo, depois })` | Ecrã de entrada completo (email/código, palavra-passe, "Tenho um código", segundo passo, ligar a app de autenticação, códigos de recuperação) |
+| Convites (v1.4.0) | — | `mostrarEntrada` abre sozinho o convite quando o endereço tem `#convite=<código>` (sem Gmail: "Tenho um código" preenchido; com Gmail: passo `convite`). `mostrarUtilizadores` tem "Convidar pessoa", a ligação com Partilhar/Copiar e a lista de convites por usar |
 | `/base/conta.js` | `mostrarConta(el)` | Página da conta: as minhas sessões, dois passos, mudar palavra-passe, sair |
 | `/base/admin.js` | `mostrarUtilizadores(el)`, `mostrarRegisto(el)`, `mostrarInterruptorDev(el)` | Superadmin: gerir contas, registo de segurança, interruptor da versão de testes |
 | `/base/faixa.js` | `mostrarFaixaDev(el, { ramo })` | Faixa vermelha do dev com a versão e "atualizada há…" (norma; nada fora do dev). Atualiza-se a cada minuto |
@@ -30,7 +31,7 @@ O topo de cada ecrã (logótipo, nome) é HTML da app: `marca` em `mostrarEntrad
 
 | Opção | Para quê |
 |---|---|
-| `marca` | HTML do topo, ou função `(passo) => HTML`. Passos: `email`, `codigo`, `senha`, `definir-senha`, `totp`, `dois-passos`, `recuperacao` |
+| `marca` | HTML do topo, ou função `(passo) => HTML`. Passos: `email`, `codigo`, `senha`, `definir-senha`, `convite`, `totp`, `dois-passos`, `recuperacao` |
 | `aoDesenhar(el, passo)` | chamada depois de cada ecrã ser desenhado (ex.: desenhar a mascote em SVG) |
 | `reagir(estado)` | `'a-enviar'`, `'erro'` ou `'entrou'` (ex.: a mascote pensa, fica preocupada, festeja) |
 

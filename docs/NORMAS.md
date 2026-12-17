@@ -54,7 +54,7 @@ Regras:
 - A chave de leitura do GitHub chama-se sempre `chave/deploy` (+ `chave/known_hosts`).
 - Contentores: `<NOME>` (main) e `<NOME>-dev` (dev, a dormir sem novidades). Projeto Docker com o nome da app.
 - A porta só escuta em `127.0.0.1`; quem lá chega é o Tailscale (`tailscale serve`). Funnel só se a app tiver de
-  ser pública (hoje: só o Elmer).
+  ser pública (hoje: o Elmer e o Grão a Grão, só o main). Uma app pública passa antes a `docs/LISTA-SEGURANCA.md`.
 - Limite de memória de 384 MB por contentor e registos do Docker limitados a 2 × 5 MB.
 
 ### Portas e horários (atualizar ao criar uma app)
@@ -62,7 +62,7 @@ Regras:
 | App | NOME | Porta | Tailscale | Cópia diária | Público (Funnel) |
 |---|---|---|---|---|---|
 | Elmer | elmer | 8090 | 443 | 04:30 | sim |
-| Grão a Grão | grao-a-grao | 8091 | 8443 | 04:45 | não |
+| Grão a Grão | grao-a-grao | 8091 | 8443 | 04:45 | sim (só o main, desde 2026-12-17) |
 | (próxima) | — | 8092 | 8444 | 05:00 | — |
 
 ## Versões

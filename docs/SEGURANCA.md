@@ -18,8 +18,17 @@ O método escolhe-se sozinho, conforme o Gmail da app está ou não configurado 
     Sem regras de "maiúscula e símbolo" nem mudança obrigatória (NIST).
   - Guardadas com scrypt N=2^17, r=8, p=1 (OWASP), no formato `scrypt$N$r$p$sal$hash`. As antigas são refeitas no próximo login.
   - Uma conta inexistente demora o mesmo tempo a recusar.
-  - **Ninguém escolhe nem vê a palavra-passe de outra pessoa.** Contas novas e palavras-passe esquecidas:
-    o superadmin gera um código de 10 letras (30 min, uma vez) e a pessoa escolhe a palavra-passe em "Tenho um código".
+  - **Ninguém escolhe nem vê a palavra-passe de outra pessoa.** Palavra-passe esquecida: o superadmin gera um
+    código de 10 letras (30 min, uma vez) e a pessoa escolhe uma nova em "Tenho um código".
+- **Contas novas só por convite (v1.4.0).** Não há registo aberto nem nenhuma rota pública que crie contas
+  (há um teste que o confirma). O superadmin convida (Contas → Convidar pessoa, ou `npx base-apps convite`) com
+  identificador, nome, email e papel; recebe um código de 10 letras (1 a 30 dias, 7 por defeito, uma vez) e uma
+  ligação `https://<app>/#convite=<código>`. O código vai no fragmento `#`: o browser não o envia ao servidor e não
+  fica nos registos; a página tira-o do endereço logo que o lê. A conta só é criada quando a pessoa usa o convite
+  (sem Gmail escolhe a palavra-passe; com Gmail entra depois por código de email). Guarda-se só o hash do código;
+  os convites por usar veem-se e anulam-se na página Contas. Com o Gmail configurado, o convite pode ir por email.
+  Criação, uso, anulação, envio e códigos errados ficam no registo de segurança; os códigos errados contam para os
+  bloqueios por IP.
     Uma palavra-passe fraca não gasta o código.
 - **Segundo passo (TOTP)**: código de uma app de autenticação.
   - Obrigatório para o superadmin: até o ligar, só consegue ligá-lo ou sair. Opcional para os outros.

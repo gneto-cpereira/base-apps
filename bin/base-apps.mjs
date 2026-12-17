@@ -39,7 +39,10 @@ Criar e manter apps:
 Contas (na pasta da app; no servidor dentro do contentor):
   listar                       contas e como se entra
   superadmin <id> [email] [--nome "Nome"]  cria ou promove o superadmin
-  codigo-senha <id>            código (30 min) para a pessoa escolher a palavra-passe
+  convite <id> [--nome "Nome"] [--email x] [--papel user|admin|superadmin] [--dias 7]
+                               convite para criar conta (a única forma de uma pessoa nova entrar)
+  convites                     convites por usar (anular: convite-anular <id>)
+  codigo-senha <id>            código (30 min) para a pessoa escolher a palavra-passe (esqueceu-se)
   email                        configura o Gmail que envia os códigos (ver docs/EMAIL.md)
   testar-email <destino>       envia um email de teste
   desligar-email               volta a entrar com palavra-passe
@@ -193,6 +196,30 @@ Porta ${porta}: confirma em docs/NORMAS.md (base-apps) que não está ocupada po
       console.log(`\nCódigo para escolheres a palavra-passe: ${contas.novoCodigoSenha(id, 'cli')}\nNa app, carrega em "Tenho um código". Vale 30 minutos e uma só vez.`);
     }
     console.log('Ao entrar vais ligar a app de autenticação (obrigatória para o superadmin).');
+    break;
+  }
+
+  case 'convite': {
+    const { contas, registar } = abrirApp();
+    const cv = tentar(() => contas.novoConvite({ id: posicionais[0], nome: opcao('nome'), email: opcao('email'), papel: opcao('papel', 'user'), dias: opcao('dias') && Number(opcao('dias')), por: 'cli' }));
+    registar('convite-criado', { conta: cv.id, por: 'cli', papel: cv.papel });
+    console.log(`Convite para ${cv.nome} (${cv.id}, ${cv.papel}): ${cv.codigo}\nVale até ${new Date(cv.expira).toLocaleString('pt-PT')} e uma só vez.\nLigação: https://<endereço da app>/#convite=${cv.codigo}  (ou, na app, "Tenho um código"/"Tenho um convite").`);
+    break;
+  }
+
+  case 'convites': {
+    const { contas } = abrirApp();
+    const l = contas.convitesPendentes();
+    console.log(l.length ? l.map((c) => `${c.id}  ${c.nome}  (${c.papel})  ${c.email || ''}  vale até ${new Date(c.expira).toLocaleString('pt-PT')}`).join('\n') : 'Não há convites por usar.');
+    break;
+  }
+
+  case 'convite-anular': {
+    const { contas, registar } = abrirApp();
+    const id = idDe(posicionais[0]);
+    if (!contas.anularConvite(id)) sair(`Não há convite para "${id}".`);
+    registar('convite-anulado', { conta: id, por: 'cli' });
+    console.log(`Convite de ${id} anulado.`);
     break;
   }
 
